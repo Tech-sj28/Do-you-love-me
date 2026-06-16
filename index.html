@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Do You Love Me? ❤️</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(145deg, #f9e3f0 0%, #f3d9f5 40%, #e8d0f0 100%);
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Floating hearts canvas (background) */
+        #heart-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .main-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(14px) saturate(180%);
+            -webkit-backdrop-filter: blur(14px) saturate(180%);
+            border-radius: 48px;
+            box-shadow: 0 30px 50px rgba(160, 80, 160, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.5);
+            padding: 32px 24px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            width: 100%;
+            text-align: center;
+            min-height: 420px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #4a2c4a;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 8px rgba(255, 220, 255, 0.6);
+            margin-bottom: 8px;
+        }
+
+        .subhead {
+            color: #6b4a6b;
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            opacity: 0.9;
+            letter-spacing: 0.3px;
+        }
+
+        .question-container {
+            margin-bottom: 10px;
+            animation: fadeSlide 0.4s ease;
+        }
+
+        @keyframes fadeSlide {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-text {
+            font-weight: 700;
+            font-size: 1.6rem;
+            color: #3d2a3d;
+            margin: 10px 0 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .question-text i {
+            color: #d47ad4;
+            font-size: 2rem;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 60px;
+            padding: 18px 20px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #3d2a3d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(180, 100, 180, 0.1);
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .option-btn i {
+            font-size: 1.5rem;
+            width: 32px;
+            color: #b07bb0;
+        }
+
+        .option-btn:active {
+            transform: scale(0.95);
+        }
+
+        .option-btn.yes-btn {
+            background: linear-gradient(135deg, #f8b0d0, #d9a0e0);
+            border-color: #c88ac8;
+            color: #2f1f2f;
+            box-shadow: 0 8px 20px rgba(200, 100, 200, 0.3);
+        }
+
+        .option-btn.yes-btn i {
+            color: #a04080;
+        }
+
+        .option-btn.no-btn {
+            background: rgba(240, 220, 240, 0.5);
+            border-color: #dcc0dc;
+        }
+
+        .option-btn.no-btn i {
+            color: #b080b0;
+        }
+
+        .option-btn:disabled {
+            opacity: 0.6;
+            transform: scale(0.96);
+            pointer-events: none;
+        }
+
+        /* Progress dots */
+        .progress-dots {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0 16px;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 30px;
+            background: rgba(200, 160, 200, 0.4);
+            transition: 0.4s;
+        }
+        .dot.active {
+            background: #b073b0;
+            width: 28px;
+            box-shadow: 0 0 16px #d9a0d9;
+        }
+        .dot.done {
+            background: #c88ac8;
+            width: 12px;
+        }
+
+        /* Result card */
+        .result-card {
+            text-align: center;
+            padding: 8px 0;
+            animation: resultPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes resultPop {
+            0% { opacity: 0; transform: scale(0.7) rotate(-5deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0); }
+        }
+
+        .result-icon {
+            font-size: 5rem;
+            margin-bottom: 8px;
+            display: inline-block;
+            animation: floatY 2.5s infinite alternate ease-in-out;
+        }
+
+        .result-title {
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: #2f1f2f;
+            margin: 8px 0 12px;
+        }
+
+        .result-message {
+            font-size: 1.2rem;
+            color: #4a2c4a;
+            background: rgba(255, 255, 255, 0.3);
+            padding: 18px 16px;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            margin: 20px 0 28px;
+            line-height: 1.6;
+        }
+
+        .romantic-quote {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #5c3d5c;
+            background: rgba(255, 240, 255, 0.5);
+            padding: 16px 18px;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            margin: 28px 0 8px;
+            font-style: italic;
+            letter-spacing: 0.2px;
+        }
+
+        .btn-restart {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 60px;
+            padding: 14px 28px;
+            font-weight: 700;
+            color: #3d2a3d;
+            font-size: 1.1rem;
+            margin-top: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+        }
+
+        .btn-restart:active {
+            transform: scale(0.94);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .flex-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* extra animations */
+        @keyframes floatY {
+            0% { transform: translateY(0px) scale(1); }
+            100% { transform: translateY(-15px) scale(1.05); }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .pop-in {
+            animation: pop 0.3s ease forwards;
+        }
+
+        @keyframes sparkle {
+            0% { opacity: 0.3; transform: scale(0.8) rotate(0deg); }
+            100% { opacity: 1; transform: scale(1.2) rotate(10deg); }
+        }
+
+        .sparkle {
+            animation: sparkle 0.8s ease infinite alternate;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            14% { transform: scale(1.3); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.3); }
+            70% { transform: scale(1); }
+        }
+
+        .heart-beat {
+            animation: heartBeat 1.2s ease infinite;
+            display: inline-block;
+        }
+
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            overflow: hidden;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
+        @media (max-width: 480px) {
+            .glass-card {
+                padding: 24px 16px;
+                border-radius: 36px;
+                min-height: 380px;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+            .question-text {
+                font-size: 1.3rem;
+            }
+            .option-btn {
+                font-size: 1.1rem;
+                padding: 15px 16px;
+            }
+            .result-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="heart-canvas"></canvas>
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <div class="main-wrapper">
+        <div class="glass-card" id="appCard">
+            <h1>Do You Love Me? ❤️</h1>
+            <div class="subhead"><i class="fas fa-sparkles" style="margin-right: 6px;"></i> be honest <i class="fas fa-sparkles" style="margin-left: 6px;"></i></div>
+
+            <!-- Progress dots -->
+            <div class="progress-dots" id="progressDots">
+                <span class="dot active"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+            </div>
+
+            <!-- Questions container -->
+            <div id="questionsContainer">
+                <div class="question-container" id="qContainer">
+                    <div class="question-text">
+                        <i class="fas fa-heart"></i> 
+                        <span id="questionPhrase">Do you love me?</span>
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <div class="options-grid" id="optionsGrid">
+                        <button class="option-btn yes-btn" id="yesBtn" data-value="yes">
+                            <i class="fas fa-check-circle"></i> Yes
+                        </button>
+                        <button class="option-btn no-btn" id="noBtn" data-value="no">
+                            <i class="fas fa-times-circle"></i> No
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result container -->
+            <div id="resultContainer" class="hidden result-card"></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ----- floating hearts (canvas) -----
+            const canvas = document.getElementById('heart-canvas');
+            const ctx = canvas.getContext('2d');
+            let w, h;
+            const hearts = [];
+            const MAX_HEARTS = 45;
+
+            function resizeCanvas() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            class Heart {
+                constructor() {
+                    this.x = Math.random() * w;
+                    this.y = Math.random() * h;
+                    this.size = Math.random() * 18 + 6;
+                    this.speedY = Math.random() * 0.8 + 0.3;
+                    this.opacity = Math.random() * 0.5 + 0.2;
+                    this.drift = Math.random() * 0.6 - 0.3;
+                    this.color = `hsla(${330 + Math.random() * 30}, 80%, 70%, ${this.opacity})`;
+                }
+                update() {
+                    this.y -= this.speedY;
+                    this.x += this.drift + Math.sin(this.y * 0.01) * 0.2;
+                    if (this.y < -30) {
+                        this.y = h + 20;
+                        this.x = Math.random() * w;
+                    }
+                    if (this.x < -20) this.x = w + 10;
+                    if (this.x > w + 20) this.x = -10;
+                }
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.opacity;
+                    ctx.fillStyle = this.color;
+                    ctx.shadowColor = 'rgba(220, 120, 200, 0.3)';
+                    ctx.shadowBlur = 12;
+                    const s = this.size;
+                    const x = this.x, y = this.y;
+                    ctx.beginPath();
+                    ctx.moveTo(x, y + s * 0.3);
+                    ctx.bezierCurveTo(x - s * 0.6, y - s * 0.3, x - s * 0.3, y - s * 0.8, x, y - s * 0.4);
+                    ctx.bezierCurveTo(x + s * 0.3, y - s * 0.8, x + s * 0.6, y - s * 0.3, x, y + s * 0.3);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            for (let i = 0; i < MAX_HEARTS; i++) {
+                hearts.push(new Heart());
+            }
+
+            function animateHearts() {
+                ctx.clearRect(0, 0, w, h);
+                hearts.forEach(hh => {
+                    hh.update();
+                    hh.draw();
+                });
+                requestAnimationFrame(animateHearts);
+            }
+            animateHearts();
+
+            // ----- Confetti -----
+            function launchConfetti(count = 60) {
+                const container = document.getElementById('confettiContainer');
+                const colors = ['#ff6b9d', '#ff3b6f', '#ff9eb5', '#ffb3c6', '#ffc0d5', '#ffd1dc', '#ff85a2', '#ff4d7a'];
+                for (let i = 0; i < count; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.width = (Math.random() * 8 + 4) + 'px';
+                    confetti.style.height = (Math.random() * 8 + 4) + 'px';
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    confetti.style.animationDelay = (Math.random() * 1.5) + 's';
+                    container.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 4000);
+                }
+            }
+
+            // ----- QUIZ LOGIC -----
+            // Step 0: "Do you love me?" (persistent no)
+            // Step 1: "Will you be my Valentine?" 
+            // Step 2: "Will you go on a date with me?"
+            // Step 3: "Will you hold my hand?"
+            // Step 4: "Will you marry me? 💍" (final question)
+
+            const mainQuestions = [
+                { phrase: "Do you love me?", icon: "❤️" },
+                { phrase: "Will you be my Valentine? 💝", icon: "💘" },
+                { phrase: "Will you go on a date with me? 🌹", icon: "🌹" },
+                { phrase: "Will you hold my hand? 🤝", icon: "💕" },
+                { phrase: "Will you marry me? 💍", icon: "💍" }
+            ];
+
+            let currentStep = 0; // which main question we're on
+            let noCount = 0; // track no clicks for first question
+            const maxNoSteps = 7; // how many no before we move on? Actually we keep asking until yes.
+
+            const questionPhrase = document.getElementById('questionPhrase');
+            const yesBtn = document.getElementById('yesBtn');
+            const noBtn = document.getElementById('noBtn');
+            const questionsContainer = document.getElementById('questionsContainer');
+            const resultContainer = document.getElementById('resultContainer');
+            const progressDots = document.getElementById('progressDots');
+
+            function updateDots(step) {
+                const dots = progressDots.querySelectorAll('.dot');
+                dots.forEach((dot, i) => {
+                    if (i < step) {
+                        dot.className = 'dot done';
+                    } else if (i === step) {
+                        dot.className = 'dot active';
+                    } else {
+                        dot.className = 'dot';
+                    }
+                });
+            }
+
+            function updateQuestion(step) {
+                if (step >= mainQuestions.length) {
+                    // all questions answered, show final result
+                    showFinalResult();
+                    return;
+                }
+
+                const q = mainQuestions[step];
+                questionPhrase.textContent = q.phrase;
+                // update icon
+                const icons = questionPhrase.parentElement.querySelectorAll('i');
+                if (icons.length >= 2) {
+                    icons[0].className = `fas fa-${q.icon === '❤️' ? 'heart' : q.icon === '💘' ? 'heart' : q.icon === '🌹' ? 'rose' : q.icon === '💕' ? 'hand-holding-heart' : 'ring'}`;
+                    icons[1].className = `fas fa-${q.icon === '❤️' ? 'heart' : q.icon === '💘' ? 'heart' : q.icon === '🌹' ? 'rose' : q.icon === '💕' ? 'hand-holding-heart' : 'ring'}`;
+                }
+
+                // re-trigger pop animation
+                const qText = questionPhrase.parentElement;
+                qText.classList.remove('pop-in');
+                void qText.offsetWidth;
+                qText.classList.add('pop-in');
+
+                // update dots
+                updateDots(step);
+                
+                // enable buttons
+                yesBtn.disabled = false;
+                noBtn.disabled = false;
+                yesBtn.style.opacity = '1';
+                noBtn.style.opacity = '1';
+            }
+
+            function handleYes() {
+                // move to next question
+                currentStep++;
+                if (currentStep < mainQuestions.length) {
+                    updateQuestion(currentStep);
+                    // launch small confetti on each yes
+                    launchConfetti(20);
+                } else {
+                    // all questions answered with yes!
+                    showFinalResult();
+                }
+            }
+
+            function handleNo() {
+                // For first question (step 0): persistent "no" with phrase changes
+                if (currentStep === 0) {
+                    // We'll cycle through phrases for the first question only
+                    const noPhrases = [
+                        "Are you sure? 🥺",
+                        "Seriously? 🥺💔",
+                        "Not even a little? 😢",
+                        "Please? 🥺💕",
+                        "I'll keep asking... 💘",
+                        "You're breaking my heart 💔",
+                        "Okay last chance... do you? 🥺"
+                    ];
+                    if (noCount < noPhrases.length) {
+                        questionPhrase.textContent = noPhrases[noCount];
+                        noCount++;
+                        const qText = questionPhrase.parentElement;
+                        qText.classList.remove('pop-in');
+                        void qText.offsetWidth;
+                        qText.classList.add('pop-in');
+                        // shake no button
+                        noBtn.style.transform = 'scale(0.92)';
+                        setTimeout(() => { noBtn.style.transform = ''; }, 300);
+                    } else {
+                        // after many no, we just keep showing last phrase
+                        questionPhrase.textContent = "Please say yes... 🥺💖";
+                        const qText = questionPhrase.parentElement;
+                        qText.classList.remove('pop-in');
+                        void qText.offsetWidth;
+                        qText.classList.add('pop-in');
+                        noBtn.style.transform = 'scale(0.92)';
+                        setTimeout(() => { noBtn.style.transform = ''; }, 300);
+                        // also maybe change button text?
+                    }
+                } else {
+                    // For other questions: no means we go back to previous question? 
+                    // Actually we want to be romantic, so we just ask again with a little nudge.
+                    // We'll just show the same question with a sad face.
+                    const q = mainQuestions[currentStep];
+                    questionPhrase.textContent = q.phrase + " 🥺";
+                    const qText = questionPhrase.parentElement;
+                    qText.classList.remove('pop-in');
+                    void qText.offsetWidth;
+                    qText.classList.add('pop-in');
+                    noBtn.style.transform = 'scale(0.92)';
+                    setTimeout(() => { noBtn.style.transform = ''; }, 300);
+                }
+            }
+
+            function showFinalResult() {
+                questionsContainer.classList.add('hidden');
+                resultContainer.classList.remove('hidden');
+                // hide dots
+                progressDots.style.opacity = '0.3';
+
+                // Launch lots of confetti
+                launchConfetti(100);
+                setTimeout(() => launchConfetti(80), 500);
+                setTimeout(() => launchConfetti(60), 1000);
+
+                const icon = '💖';
+                const title = 'I Love You Too! 💕';
+                const message = 'My heart is dancing! You just made my day. Let\'s make beautiful memories together. Forever and always. ✨';
+
+                resultContainer.innerHTML = `
+                            <div class="result-icon heart-beat">${icon}</div>
+                            <div class="result-title">${title}</div>
+                            <div class="result-message"><i class="fas fa-quote-left" style="opacity:0.5; margin-right:6px;"></i> ${message} <i class="fas fa-quote-right" style="opacity:0.5; margin-left:6px;"></i></div>
+                            <div class="romantic-quote">
+                                <i class="fas fa-quote-left" style="opacity:0.4; margin-right:6px;"></i> 
+                                Sometimes the best relationships start with a simple conversation.
+                                <i class="fas fa-quote-right" style="opacity:0.4; margin-left:6px;"></i>
+                            </div>
+                            <button class="btn-restart" id="restartBtn"><i class="fas fa-redo-alt"></i> Start over</button>
+                        `;
+
+                document.getElementById('restartBtn').addEventListener('click', function() {
+                    resetQuiz();
+                });
+
+                // extra sparkle on result
+                const resultCard = resultContainer;
+                resultCard.classList.remove('result-card');
+                void resultCard.offsetWidth;
+                resultCard.classList.add('result-card');
+            }
+
+            function resetQuiz() {
+                currentStep = 0;
+                noCount = 0;
+                questionsContainer.classList.remove('hidden');
+                resultContainer.classList.add('hidden');
+                progressDots.style.opacity = '1';
+                yesBtn.disabled = false;
+                noBtn.disabled = false;
+                yesBtn.style.transform = '';
+                noBtn.style.transform = '';
+                // reset to first question
+                updateQuestion(0);
+                // clear any leftover confetti
+                document.getElementById('confettiContainer').innerHTML = '';
+            }
+
+            // attach events
+            yesBtn.addEventListener('click', handleYes);
+            noBtn.addEventListener('click', handleNo);
+
+            // initial render
+            updateQuestion(0);
+
+            // Also add extra animation to hearts on yes
+            // We'll just let confetti handle it
+
+        })();
+    </script>
+</body>
+</html>
